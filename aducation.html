@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exam Portal</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial,sans-serif;
+}
+
+body{
+  background:#111827;
+  color:white;
+  min-height:100vh;
+}
+
+/* Header */
+
+header{
+  padding:22px 18px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+
+.logo{
+  font-size:23px;
+  font-weight:bold;
+  letter-spacing:1px;
+  color:#E2E8F0;
+}
+
+.menu{
+  font-size:25px;
+  cursor:pointer;
+  color:#CBD5E1;
+}
+
+/* Main */
+
+.container{
+  max-width:750px;
+  margin:auto;
+  padding:15px 18px 90px;
+}
+
+.heading{
+  margin:15px 0 25px;
+}
+
+.heading h1{
+  font-size:28px;
+  margin-bottom:9px;
+}
+
+.heading p{
+  color:#9CA3AF;
+  font-size:13px;
+  line-height:1.6;
+}
+
+.category{
+  font-size:11px;
+  letter-spacing:2px;
+  color:#9CA3AF;
+  margin-bottom:15px;
+  margin-top:25px;
+}
+
+/* Exam Card */
+
+.exam-card{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:17px 15px;
+  border-radius:12px;
+  margin-bottom:12px;
+  cursor:pointer;
+  transition:.2s;
+  border:1px solid transparent;
+}
+
+.exam-card:active{
+  transform:scale(.97);
+}
+
+.exam-card:hover{
+  filter:brightness(1.15);
+}
+
+/* Left line */
+
+.color-line{
+  width:4px;
+  height:45px;
+  border-radius:10px;
+}
+
+/* Text */
+
+.exam-info{
+  flex:1;
+}
+
+.exam-info h2{
+  font-size:17px;
+  margin-bottom:6px;
+  letter-spacing:.5px;
+}
+
+.exam-info p{
+  color:#E5E7EB;
+  font-size:12px;
+}
+
+.arrow{
+  font-size:24px;
+}
+
+/* Unique Colours */
+
+.olevel{
+  background:#292044;
+  border-color:#55417C;
+}
+.olevel .color-line{
+  background:#A78BFA;
+}
+.olevel h2,.olevel .arrow{
+  color:#A78BFA;
+}
+
+.uppsc{
+  background:#163B3B;
+  border-color:#28635B;
+}
+.uppsc .color-line{
+  background:#5EEAD4;
+}
+.uppsc h2,.uppsc .arrow{
+  color:#5EEAD4;
+}
+
+.ssc{
+  background:#49301F;
+  border-color:#765034;
+}
+.ssc .color-line{
+  background:#FDBA74;
+}
+.ssc h2,.ssc .arrow{
+  color:#FDBA74;
+}
+
+.railway{
+  background:#1E3652;
+  border-color:#345778;
+}
+.railway .color-line{
+  background:#93C5FD;
+}
+.railway h2,.railway .arrow{
+  color:#93C5FD;
+}
+
+.banking{
+  background:#49243C;
+  border-color:#763B60;
+}
+.banking .color-line{
+  background:#F9A8D4;
+}
+.banking h2,.banking .arrow{
+  color:#F9A8D4;
+}
+
+.ccc{
+  background:#34451F;
+  border-color:#536C35;
+}
+.ccc .color-line{
+  background:#D9F99D;
+}
+.ccc h2,.ccc .arrow{
+  color:#D9F99D;
+}
+
+/* Bottom Navigation */
+
+.bottom-nav{
+  position:fixed;
+  bottom:0;
+  left:0;
+  width:100%;
+  background:#1F2937;
+  display:flex;
+  justify-content:space-around;
+  padding:13px 5px;
+  border-top:1px solid #374151;
+}
+
+.bottom-nav a{
+  text-decoration:none;
+  color:#9CA3AF;
+  text-align:center;
+  font-size:11px;
+}
+
+.bottom-nav span{
+  display:block;
+  font-size:21px;
+  margin-bottom:4px;
+}
+
+.bottom-nav .active{
+  color:#A78BFA;
+}
+
+/* Laptop */
+
+@media(min-width:700px){
+
+  .container{
+    max-width:850px;
+  }
+
+  .exam-card{
+    padding:20px;
+  }
+
+  .heading h1{
+    font-size:34px;
+  }
+
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">EXAM PORTAL</div>
+  <div class="menu">☰</div>
+</header>
+
+<div class="container">
+
+  <div class="heading">
+    <h1>Select Your Exam</h1>
+    <p>Choose your examination and start
+    your online MCQ practice.</p>
+  </div>
+
+  <!-- Computer Exams -->
+
+  <div class="category">COMPUTER EXAMINATIONS</div>
+
+  <div class="exam-card olevel"
+       onclick="openExam('suject.html')">
+
+    <div class="color-line"></div>
+
+    <div class="exam-info">
+      <h2>O LEVEL</h2>
+      <p>M1 • M2 • M3 • M4</p>
+    </div>
+
+    <div class="arrow">↗</div>
+  </div>
+
+  <div class="exam-card ccc"
+       onclick="openExam('ccc.html')">
+
+    <div class="color-line"></div>
+
+    <div class="exam-info">
+      <h2>CCC</h2>
+      <p>Computer Certificate</p>
+    </div>
+
+    <div class="arrow">↗</div>
+  </div>
+
+  <!-- Government Exams -->
+
+  <div class="category">GOVERNMENT EXAMINATIONS</div>
+
+  <div class="exam-card uppsc"
+       onclick="openExam('uppsc.html')">
+
+    <div class="color-line"></div>
+
+    <div class="exam-info">
+      <h2>UPPSC</h2>
+      <p>Prelims • Mains</p>
+    </div>
+
+    <div class="arrow">↗</div>
+  </div>
+
+  <div class="exam-card ssc"
+       onclick="openExam('ssc.html')">
+
+    <div class="color-line"></div>
+
+    <div class="exam-info">
+      <h2>SSC</h2>
+      <p>CGL • CHSL • MTS</p>
+    </div>
+
+    <div class="arrow">↗</div>
+  </div>
+
+  <div class="exam-card railway"
+       onclick="openExam('railway.html')">
+
+    <div class="color-line"></div>
+
+    <div class="exam-info">
+      <h2>RAILWAY</h2>
+      <p>NTPC • Group D</p>
+    </div>
+
+    <div class="arrow">↗</div>
+  </div>
+
+  <div class="exam-card banking"
+       onclick="openExam('banking.html')">
+
+    <div class="color-line"></div>
+
+    <div class="exam-info">
+      <h2>BANKING</h2>
+      <p>IBPS • SBI</p>
+    </div>
+
+    <div class="arrow">↗</div>
+  </div>
+
+</div>
+
+<!-- Bottom Navigation -->
+
+<nav class="bottom-nav">
+
+  <a href="#" class="active">
+    <span>⌂</span>
+    Home
+  </a>
+
+  <a href="#exams">
+    <span>▤</span>
+    Exams
+  </a>
+
+  <a href="#" onclick="alert('Results Coming Soon')">
+    <span>▥</span>
+    Results
+  </a>
+
+  <a href="#" onclick="alert('Profile Coming Soon')">
+    <span>♙</span>
+    Profile
+  </a>
+
+</nav>
+
+<script>
+
+function openExam(page){
+  window.location.href = page;
+}
+
+</script>
+
+</body>
+</html>

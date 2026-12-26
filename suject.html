@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>O Level Online Examination</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+html,body{
+    width:100%;
+    min-height:100%;
+    font-family:Arial,sans-serif;
+    background:#080b2b;
+    color:white;
+}
+
+body{
+    min-height:100vh;
+    min-height:100dvh;
+    overflow-x:hidden;
+}
+
+.main{
+    width:100%;
+    min-height:100vh;
+    min-height:100dvh;
+    display:flex;
+    flex-direction:column;
+    padding:15px;
+
+    background:
+    radial-gradient(circle at top left,#252c85,transparent 45%),
+    linear-gradient(135deg,#080b2b,#17104b,#080b2b);
+}
+
+/* HEADER */
+
+header{
+    width:100%;
+    text-align:center;
+    padding:18px 5px;
+    border-bottom:2px solid #6865ff;
+    position:relative;
+}
+
+header h1{
+    font-size:clamp(20px,3vw,32px);
+    color:#42e8ff;
+    margin-bottom:7px;
+}
+
+header p{
+    font-size:14px;
+    color:#ddd;
+}
+
+.fullscreen{
+    position:absolute;
+    right:10px;
+    top:15px;
+    padding:9px 13px;
+    border:1px solid #7774ff;
+    border-radius:8px;
+    background:#514bca;
+    color:white;
+    cursor:pointer;
+}
+
+/* CONTENT */
+
+.content{
+    width:100%;
+    max-width:900px;
+    margin:auto;
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    padding:25px 0;
+}
+
+.heading{
+    font-size:clamp(19px,2.5vw,27px);
+    color:#54e9ff;
+    margin-bottom:20px;
+}
+
+/* SUBJECT GRID */
+
+.subject-container{
+    width:100%;
+    display:grid;
+    grid-template-columns:1fr;
+    gap:18px;
+}
+
+/* SUBJECT CARD */
+
+.subject-card{
+    width:100%;
+    min-height:155px;
+    padding:20px;
+
+    border:1px solid #7774ff;
+    border-radius:18px;
+
+    background:linear-gradient(145deg,#4943ad,#28245e);
+
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+
+    box-shadow:0 8px 25px #0005;
+    transition:.3s;
+}
+
+.subject-card:hover{
+    transform:translateY(-5px);
+    border-color:#40edff;
+    background:linear-gradient(145deg,#6259d5,#343078);
+}
+
+.subject-card h2{
+    font-size:clamp(19px,2vw,26px);
+    margin-bottom:10px;
+}
+
+.subject-card p{
+    font-size:14px;
+    color:#e3e3ff;
+    margin-bottom:15px;
+}
+
+/* BUTTON */
+
+.subject-card a{
+    width:45px;
+    height:40px;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    text-decoration:none;
+
+    background:#c5baff;
+    color:#17104b;
+
+    border:1px solid #7774ff;
+    border-radius:10px;
+
+    font-size:24px;
+    font-weight:bold;
+    transition:.3s;
+}
+
+.subject-card a:hover{
+    background:#40edff;
+    transform:scale(1.1);
+}
+
+/* FOOTER */
+
+footer{
+    text-align:center;
+    padding:15px 5px;
+    font-size:12px;
+    color:#aaa;
+    border-top:1px solid #5553a0;
+}
+
+/* MOBILE */
+
+@media(max-width:600px){
+
+    .main{
+        padding:8px;
+    }
+
+    header{
+        padding:16px 55px 16px 5px;
+    }
+
+    header h1{
+        font-size:19px;
+    }
+
+    header p{
+        font-size:12px;
+    }
+
+    .fullscreen{
+        right:3px;
+        top:12px;
+        padding:7px;
+        font-size:10px;
+    }
+
+    .content{
+        padding:18px 0;
+    }
+
+    .heading{
+        font-size:18px;
+        margin-bottom:14px;
+    }
+
+    .subject-container{
+        gap:13px;
+    }
+
+    .subject-card{
+        min-height:145px;
+        padding:15px;
+        border:1px solid #7774ff;
+        border-radius:13px;
+    }
+
+    .subject-card h2{
+        font-size:19px;
+    }
+
+    .subject-card p{
+        font-size:12px;
+        margin-bottom:12px;
+    }
+
+    .subject-card a{
+        width:38px;
+        height:34px;
+        font-size:20px;
+    }
+
+    footer{
+        font-size:10px;
+    }
+}
+
+/* SHORT SCREEN */
+
+@media(max-height:500px){
+
+    .content{
+        padding:10px 0;
+    }
+
+    .heading{
+        margin-bottom:10px;
+    }
+
+    .subject-container{
+        gap:10px;
+    }
+
+    .subject-card{
+        min-height:110px;
+        padding:10px;
+    }
+
+    header{
+        padding:8px;
+    }
+
+    footer{
+        padding:7px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="main">
+
+<header>
+
+    <h1>O Level Online Examination</h1>
+
+    <p>Practice Test Portal</p>
+</header>
+
+<div class="content">
+
+    <h2 class="heading">
+        Select Your Subject
+    </h2>
+
+    <div class="subject-container">
+
+        <div class="subject-card">
+            <h2>M1-R5</h2>
+            <p>IT Tools and Network Basics M1 R5</p>
+            <a href="m1.html">→</a>
+        </div>
+
+        <div class="subject-card">
+            <h2>M2-R5</h2>
+            <p>Web Designing & Publishing M2 R5</p>
+            <a href="M2 R5.HTML">→</a>
+        </div>
+
+        <div class="subject-card">
+            <h2>M3-R5</h2>
+            <p>Python Programming M3 R5</p>
+            <a href="M3 R5.HTML">→</a>
+        </div>
+
+        <div class="subject-card">
+            <h2>M4-R5</h2>
+            <p>Introduction to Internet of Things (IoT) and its Applications M4 R5</p>
+            <a href="M4 R5.HTML">→</a>
+        </div>
+
+    </div>
+
+</div>
+
+<footer>
+    O Level Online Examination Portal
+    <br>
+    Practice • Learn • Improve
+</footer>
+
+</div>
+
+<script>
+
+function toggleFullscreen(){
+
+    if(!document.fullscreenElement){
+
+        document.documentElement.requestFullscreen()
+        .catch(()=>{
+            alert("Fullscreen is not supported!");
+        });
+
+    }else{
+
+        document.exitFullscreen();
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>

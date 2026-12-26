@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O Level Online Examination</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+   background:rgb(181, 72, 90);
+   font-family:Arial;
+   color:white;
+  }
+
+
+header{
+  background:rgb(165, 95, 95);
+  padding:15px;
+ 
+  display:flex;
+  justify-content:space-between;
+  align-items:center}
+
+.logo{color:#19116d;font-size:27px;font-weight:bold}
+.logo small{display:block;font-size:11px}
+.menu{font-size:28px}
+.container{max-width:950px;margin:auto; background:#080b2b;;min-height:100vh;padding:15px}
+input[type=text]{width:100%;padding:12px;border:1px solid #bbb;border-radius:5px;margin:10px 0}
+button{border:0;padding:12px 22px;border-radius:5px;background:#2866b2;color:white;font-size:15px;cursor:pointer}
+
+.info,.qinfo{display:grid;grid-template-columns:repeat(3,1fr)}
+.info div,.qinfo div{border:1px solid #ddd;padding:13px;font-size:15px;line-height:1.6;overflow-wrap:anywhere}
+.info b{display:block;font-size:16px}
+.timer{color:#d21e25;font-size:21px;font-weight:bold}
+.qinfo{margin-bottom:25px}
+.question{font-size:22px;line-height:1.5;margin:15px 10px}
+.hindi{color:green;font-size:21px;line-height:1.5;margin:12px 10px}
+.option{display:flex;gap:12px;padding:13px 10px;font-size:17px;line-height:1.5;cursor:pointer}
+.option input{width:18px;height:18px;flex-shrink:0;margin-top:5px;accent-color:green}
+.option:has(input:checked){background:#edf7ed}
+.buttons{display:flex;justify-content:space-between;margin:25px 5px;gap:10px}
+.submit{background:#16833b}
+.numbers{display:grid;grid-template-columns:repeat(10,1fr);gap:7px;margin:15px 0}
+.numbers button{padding:9px 0;background:#ddd;color:#222;font-size:14px}
+.numbers .done{background:#16833b;color:white}
+.numbers .current{background:#e89b18;color:white}
+#exam,#result{display:none}
+#result{text-align:center;padding:25px}
+#result h1{color:green;font-size:38px}
+@media(max-width:550px){
+ .container{padding:9px}
+ .info div,.qinfo div{padding:9px 5px;font-size:13px}
+ .info b{font-size:14px}
+ .question{font-size:19px}
+ .hindi{font-size:18px}
+ .option{font-size:16px}
+ .numbers{grid-template-columns:repeat(5,1fr)}
+ button{padding:11px 15px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">🎓 O Level
+ <small>ONLINE EXAM | MOCK TEST</small></div>
+ <div class="menu">☰</div>
+</header>
+
+<div class="container">
+
+<div id="start">
+
+ <h2>Online Examination</h2>
+
+ <p><b>Exam Name:</b> IT Tools and Network Basics M1 R5</p>
+ <p><b>Total Questions:</b> 100</p>
+ <p><b>Total Time:</b> 90 Minutes</p>
+ <label>Student Name</label>
+ <input type="text" id="student" placeholder="Enter Your Name">
+ <button onclick="startTest()">Start Exam</button>
+</div>
+
+<div id="exam">
+
+ <div class="info">
+  <div><b>Exam Name</b>IT Tools and Network Basics</div>
+  <div><b>Student Name</b><span id="studentName"></span></div>
+  <div><b>Remaining Time</b><span id="timer" class="timer">90:00</span></div>
+ </div>
+
+ <div class="qinfo">
+  <div>Question No: <b id="qNo">1</b></div>
+  <div>Total Question: <b>100</b></div>
+  <div>Total Time: <b>90 Minutes</b></div>
+ </div>
+
+ <div class="question" id="question"></div>
+ <div class="hindi" id="hindiQuestion"></div>
+ <div id="options"></div>
+
+ <div class="buttons">
+  <button id="prev" onclick="previous()">Previous</button>
+  <button id="next" onclick="next()">Next</button>
+ </div>
+
+ <b>Question Navigation</b>
+ <div class="numbers" id="numbers"></div>
+
+</div>
+
+<div id="result">
+ <h2>Examination Result</h2>
+ <h1 id="marks"></h1>
+ <p id="correct"></p>
+ <p id="wrong"></p>
+ <p id="empty"></p>
+ <p id="percentage"></p>
+ <button onclick="location.reload()">New Random Test</button>
+</div>
+
+</div>
+
+<script>
+
+// QUESTION FORMAT:
+// English, Hindi, Options, Correct Answer Index
+
+const bank = [
+
+["What is CPU?","CPU क्या है?",["Central Processing Unit / केंद्रीय प्रसंस्करण इकाई","Computer Personal Unit / कंप्यूटर पर्सनल यूनिट","Central Program Unit / केंद्रीय प्रोग्राम यूनिट","Control Processing Unit / कंट्रोल प्रोसेसिंग यूनिट"],0],
+
+["What is RAM?","RAM क्या है?",["Read Access Memory / रीड एक्सेस मेमोरी","Random Access Memory / रैंडम एक्सेस मेमोरी","Run Access Memory / रन एक्सेस मेमोरी","Real Access Memory / रियल एक्सेस मेमोरी"],1],
+
+["What is ROM?","ROM क्या है?",["Read Only Memory / रीड ओनली मेमोरी","Random Only Memory / रैंडम ओनली मेमोरी","Run Only Memory / रन ओनली मेमोरी","Read Open Memory / रीड ओपन मेमोरी"],0],
+
+["What is HTML?","HTML का पूरा नाम क्या है?",["Hyper Text Markup Language / हाइपर टेक्स्ट मार्कअप लैंग्वेज","High Text Machine Language / हाई टेक्स्ट मशीन लैंग्वेज","Hyper Tool Markup Language / हाइपर टूल मार्कअप लैंग्वेज","Home Text Language / होम टेक्स्ट लैंग्वेज"],0],
+
+["What is CSS?","CSS का पूरा नाम क्या है?",["Computer Style Sheet / कंप्यूटर स्टाइल शीट","Cascading Style Sheets / कैस्केडिंग स्टाइल शीट्स","Creative Style System / क्रिएटिव स्टाइल सिस्टम","Color Style Sheet / कलर स्टाइल शीट"],1],
+
+["What is URL?","URL का पूरा नाम क्या है?",["Uniform Resource Locator / यूनिफॉर्म रिसोर्स लोकेटर","Universal Record Link / यूनिवर्सल रिकॉर्ड लिंक","Uniform Read Link / यूनिफॉर्म रीड लिंक","User Resource Location / यूजर रिसोर्स लोकेशन"],0],
+
+["What is WWW?","WWW का पूरा नाम क्या है?",["World Wide Web / वर्ल्ड वाइड वेब","World Web Window / वर्ल्ड वेब विंडो","Wide World Web / वाइड वर्ल्ड वेब","Web World Wide / वेब वर्ल्ड वाइड"],0],
+
+["What is USB?","USB का पूरा नाम क्या है?",["Universal Serial Bus / यूनिवर्सल सीरियल बस","United System Bus / यूनाइटेड सिस्टम बस","Universal System Board / यूनिवर्सल सिस्टम बोर्ड","User Serial Board / यूजर सीरियल बोर्ड"],0],
+
+["What is PDF?","PDF का पूरा नाम क्या है?",["Portable Document Format / पोर्टेबल डॉक्यूमेंट फॉर्मेट","Personal Data File / पर्सनल डेटा फाइल","Print Document File / प्रिंट डॉक्यूमेंट फाइल","Public Data Format / पब्लिक डेटा फॉर्मेट"],0],
+
+["What is ALU?","ALU का पूरा नाम क्या है?",["Arithmetic Logic Unit / अर्थमेटिक लॉजिक यूनिट","Automatic Logic Unit / ऑटोमेटिक लॉजिक यूनिट","Advanced Link Unit / एडवांस्ड लिंक यूनिट","Arithmetic Local Unit / अर्थमेटिक लोकल यूनिट"],0],
+
+["Who is father of computer?","कंप्यूटर का जनक कौन है?",["Charles Babbage / चार्ल्स बैबेज","Newton / न्यूटन","Einstein / आइंस्टीन","Bill Gates / बिल गेट्स"],0],
+
+["Which is an input device?","इनपुट डिवाइस कौन सा है?",["Monitor / मॉनिटर","Printer / प्रिंटर","Keyboard / कीबोर्ड","Speaker / स्पीकर"],2],
+
+["Which is an output device?","आउटपुट डिवाइस कौन सा है?",["Mouse / माउस","Keyboard / कीबोर्ड","Scanner / स्कैनर","Monitor / मॉनिटर"],3],
+
+["How many bits in one byte?","एक बाइट में कितने बिट होते हैं?",["4","8","16","32"],1],
+
+["Which digits are used in binary?","बाइनरी में कौन से अंक होते हैं?",["1 and 2 / 1 और 2","0 and 1 / 0 और 1","2 and 3 / 2 और 3","1 and 3 / 1 और 3"],1],
+
+["What is the brain of computer?","कंप्यूटर का दिमाग किसे कहते हैं?",["Monitor / मॉनिटर","CPU / सीपीयू","Mouse / माउस","Keyboard / कीबोर्ड"],1],
+
+["Which software is used for word processing?","वर्ड प्रोसेसिंग के लिए कौन सा सॉफ्टवेयर है?",["MS Word / एमएस वर्ड","MS Paint / एमएस पेंट","Calculator / कैलकुलेटर","Chrome / क्रोम"],0],
+
+["Which software is used for spreadsheet?","स्प्रेडशीट के लिए कौन सा सॉफ्टवेयर है?",["PowerPoint / पावरपॉइंट","MS Excel / एमएस एक्सेल","WordPad / वर्डपैड","Paint / पेंट"],1],
+
+["Shortcut key to save?","सेव करने की शॉर्टकट की?",["Ctrl+A","Ctrl+S","Ctrl+P","Ctrl+X"],1],
+
+["Shortcut key to copy?","कॉपी करने की शॉर्टकट की?",["Ctrl+X","Ctrl+C","Ctrl+V","Ctrl+Z"],1],
+
+["Shortcut key to paste?","पेस्ट करने की शॉर्टकट की?",["Ctrl+P","Ctrl+V","Ctrl+A","Ctrl+S"],1],
+
+["Shortcut key to undo?","Undo की शॉर्टकट की?",["Ctrl+Y","Ctrl+Z","Ctrl+U","Ctrl+I"],1],
+
+["Which is a web browser?","वेब ब्राउजर कौन सा है?",["Google Chrome / गूगल क्रोम","MS Excel / एमएस एक्सेल","Notepad / नोटपैड","Tally / टैली"],0],
+
+["What is Google?","गूगल क्या है?",["Search Engine / सर्च इंजन","Operating System / ऑपरेटिंग सिस्टम","Hardware / हार्डवेयर","Printer / प्रिंटर"],0],
+
+["What is LAN?","LAN का पूरा नाम?",["Local Area Network / लोकल एरिया नेटवर्क","Large Access Network / लार्ज एक्सेस नेटवर्क","Long Area Network / लॉन्ग एरिया नेटवर्क","Local Access Number / लोकल एक्सेस नंबर"],0],
+
+["What is WAN?","WAN का पूरा नाम?",["Wide Area Network / वाइड एरिया नेटवर्क","Wireless Access Node / वायरलेस एक्सेस नोड","World Area Node / वर्ल्ड एरिया नोड","Wide Access Number / वाइड एक्सेस नंबर"],0],
+
+["What is email?","ईमेल क्या है?",["Electronic Mail / इलेक्ट्रॉनिक मेल","Easy Mail / ईजी मेल","Electric Message / इलेक्ट्रिक मैसेज","External Mail / एक्सटर्नल मेल"],0],
+
+["What is antivirus used for?","एंटीवायरस का उपयोग किसलिए है?",["Virus Protection / वायरस सुरक्षा","Typing / टाइपिंग","Printing / प्रिंटिंग","Drawing / ड्राइंग"],0],
+
+["Which is a programming language?","प्रोग्रामिंग भाषा कौन सी है?",["Python / पाइथन","Windows / विंडोज","Chrome / क्रोम","Google / गूगल"],0],
+
+["What is AI?","AI का पूरा नाम?",["Artificial Intelligence / कृत्रिम बुद्धिमत्ता","Automatic Internet / ऑटोमेटिक इंटरनेट","Advanced Information / एडवांस्ड इंफॉर्मेशन","Artificial Interface / आर्टिफिशियल इंटरफेस"],0],
+
+["What is the full form of ICT?","ICT का पूरा नाम?",["Information and Communication Technology / सूचना एवं संचार प्रौद्योगिकी","Internet Computer Tool / इंटरनेट कंप्यूटर टूल","Internal Control Technology / इंटरनल कंट्रोल टेक्नोलॉजी","Information Control Terminal / इंफॉर्मेशन कंट्रोल टर्मिनल"],0],
+
+["What is GUI?","GUI का पूरा नाम?",["Graphical User Interface / ग्राफिकल यूजर इंटरफेस","General User Internet / जनरल यूजर इंटरनेट","Graphic Universal Input / ग्राफिक यूनिवर्सल इनपुट","Global User Interface / ग्लोबल यूजर इंटरफेस"],0],
+
+["What is ISP?","ISP का पूरा नाम?",["Internet Service Provider / इंटरनेट सेवा प्रदाता","Internet System Program / इंटरनेट सिस्टम प्रोग्राम","Internal Service Provider / इंटरनल सर्विस प्रोवाइडर","Information Service Program / इंफॉर्मेशन सर्विस प्रोग्राम"],0],
+
+["What is IP?","IP का पूरा नाम?",["Internet Protocol / इंटरनेट प्रोटोकॉल","Internal Program / इंटरनल प्रोग्राम","Internet Process / इंटरनेट प्रोसेस","Input Protocol / इनपुट प्रोटोकॉल"],0],
+
+["Which is permanent memory?","स्थायी मेमोरी कौन सी है?",["ROM","RAM","Cache","Register"],0],
+
+["Which memory is volatile?","कौन सी मेमोरी अस्थायी होती है?",["RAM","ROM","DVD","Hard Disk"],0],
+
+["Which is a storage device?","स्टोरेज डिवाइस कौन सा है?",["Hard Disk / हार्ड डिस्क","Mouse / माउस","Keyboard / कीबोर्ड","Monitor / मॉनिटर"],0],
+
+["What is SSD?","SSD का पूरा नाम?",["Solid State Drive / सॉलिड स्टेट ड्राइव","System Storage Disk / सिस्टम स्टोरेज डिस्क","Serial State Device / सीरियल स्टेट डिवाइस","Solid System Drive / सॉलिड सिस्टम ड्राइव"],0],
+
+["What is DVD?","DVD का पूरा नाम?",["Digital Versatile Disc / डिजिटल वर्सेटाइल डिस्क","Data Video Drive / डेटा वीडियो ड्राइव","Digital Visual Data / डिजिटल विजुअल डेटा","Direct Video Disk / डायरेक्ट वीडियो डिस्क"],0],
+
+["What is UPS?","UPS का पूरा नाम?",["Uninterruptible Power Supply / अनइंटरप्टिबल पावर सप्लाई","Universal Power System / यूनिवर्सल पावर सिस्टम","United Processing Supply / यूनाइटेड प्रोसेसिंग सप्लाई","User Power Setup / यूजर पावर सेटअप"],0],
+
+["What is OCR?","OCR का पूरा नाम?",["Optical Character Recognition / ऑप्टिकल कैरेक्टर रिकग्निशन","Online Computer Reader / ऑनलाइन कंप्यूटर रीडर","Output Character Record / आउटपुट कैरेक्टर रिकॉर्ड","Optical Code Reader / ऑप्टिकल कोड रीडर"],0],
+
+["What is OMR used for?","OMR का उपयोग किसमें होता है?",["Answer Sheet Reading / उत्तर पुस्तिका पढ़ना","Video Editing / वीडियो एडिटिंग","Printing / प्रिंटिंग","Networking / नेटवर्किंग"],0],
+
+["What is MICR used for?","MICR का उपयोग कहाँ होता है?",["Bank Cheques / बैंक चेक","Gaming / गेमिंग","Music / संगीत","Drawing / ड्राइंग"],0],
+
+["First generation computers used?","पहली पीढ़ी के कंप्यूटर में क्या था?",["Vacuum Tubes / वैक्यूम ट्यूब","Transistors / ट्रांजिस्टर","IC / आईसी","Microprocessor / माइक्रोप्रोसेसर"],0],
+
+["Second generation used?","दूसरी पीढ़ी में क्या था?",["Transistors / ट्रांजिस्टर","Vacuum Tubes / वैक्यूम ट्यूब","IC / आईसी","AI / एआई"],0],
+
+["Third generation used?","तीसरी पीढ़ी में क्या था?",["Integrated Circuits / इंटीग्रेटेड सर्किट","Vacuum Tubes / वैक्यूम ट्यूब","Transistors / ट्रांजिस्टर","Robots / रोबोट"],0],
+
+["Fourth generation used?","चौथी पीढ़ी में क्या था?",["Microprocessor / माइक्रोप्रोसेसर","Vacuum Tubes / वैक्यूम ट्यूब","Relays / रिले","Punch Cards / पंच कार्ड"],0],
+
+["What does F1 key generally open?","F1 कुंजी सामान्यतः क्या खोलती है?",["Help / सहायता","Save / सेव","Print / प्रिंट","Refresh / रिफ्रेश"],0],
+
+["What does F5 do in browser?","ब्राउजर में F5 क्या करता है?",["Refresh / रिफ्रेश","Copy / कॉपी","Paste / पेस्ट","Delete / डिलीट"],0],
+
+["What is Recycle Bin?","Recycle Bin क्या है?",["Deleted Files Storage / हटाई गई फाइलों का स्थान","Internet / इंटरनेट","Typing / टाइपिंग","Printing / प्रिंटिंग"],0],
+
+["What is Windows?","Windows क्या है?",["Operating System / ऑपरेटिंग सिस्टम","Browser / ब्राउजर","Programming Language / प्रोग्रामिंग भाषा","Database / डेटाबेस"],0],
+
+["What is Linux?","Linux क्या है?",["Operating System / ऑपरेटिंग सिस्टम","Printer / प्रिंटर","Scanner / स्कैनर","Monitor / मॉनिटर"],0],
+
+["What is Android?","Android क्या है?",["Mobile Operating System / मोबाइल ऑपरेटिंग सिस्टम","Database / डेटाबेस","Keyboard / कीबोर्ड","Browser / ब्राउजर"],0],
+
+["What is UPI?","UPI का पूरा नाम?",["Unified Payments Interface / यूनिफाइड पेमेंट्स इंटरफेस","Universal Payment Internet / यूनिवर्सल पेमेंट इंटरनेट","Unique Personal Identity / यूनिक पर्सनल आइडेंटिटी","United Processing Interface / यूनाइटेड प्रोसेसिंग इंटरफेस"],0],
+
+["What is QR Code?","QR Code क्या है?",["Quick Response Code / क्विक रिस्पॉन्स कोड","Quality Record Code / क्वालिटी रिकॉर्ड कोड","Quick Read Card / क्विक रीड कार्ड","Question Response Code / क्वेश्चन रिस्पॉन्स कोड"],0],
+
+["What is cloud computing?","क्लाउड कंप्यूटिंग क्या है?",["Internet-based Computing / इंटरनेट आधारित कंप्यूटिंग","Local Typing / लोकल टाइपिंग","Monitor Technology / मॉनिटर तकनीक","Keyboard Design / कीबोर्ड डिजाइन"],0],
+
+["What is Tally mainly used for?","Tally का मुख्य उपयोग किसमें है?",["Accounting / लेखांकन","Gaming / गेमिंग","Video Editing / वीडियो एडिटिंग","Browsing / ब्राउजिंग"],0],
+
+["Which tag creates a paragraph?","HTML में पैराग्राफ का टैग कौन सा है?",["<p>","<h1>","<img>","<br>"],0],
+
+["Which tag creates a heading?","HTML में हेडिंग का टैग कौन सा है?",["<p>","<h1>","<img>","<br>"],1],
+
+["Which tag displays an image?","HTML में इमेज का टैग कौन सा है?",["<img>","<image>","<pic>","<src>"],0],
+
+["Which tag creates a hyperlink?","HTML में लिंक बनाने का टैग कौन सा है?",["<a>","<p>","<h1>","<div>"],0],
+
+["What is JavaScript used for?","JavaScript का उपयोग किसलिए है?",["Web Interactivity / वेब इंटरैक्टिविटी","Only Printing / केवल प्रिंटिंग","Only Storage / केवल स्टोरेज","Hardware / हार्डवेयर"],0],
+
+["What is SQL?","SQL क्या है?",["Database Query Language / डेटाबेस क्वेरी भाषा","Programming Hardware / प्रोग्रामिंग हार्डवेयर","Browser / ब्राउजर","Antivirus / एंटीवायरस"],0],
+
+["What is MySQL?","MySQL क्या है?",["Database Management System / डेटाबेस मैनेजमेंट सिस्टम","Browser / ब्राउजर","OS / ओएस","Antivirus / एंटीवायरस"],0],
+
+["What is MongoDB?","MongoDB क्या है?",["NoSQL Database / नोएसक्यूएल डेटाबेस","Spreadsheet / स्प्रेडशीट","Browser / ब्राउजर","File Editor / फाइल एडिटर"],0],
+
+["What is Node.js?","Node.js क्या है?",["JavaScript Runtime / जावास्क्रिप्ट रनटाइम","Database / डेटाबेस","CSS / सीएसएस","HTML / एचटीएमएल"],0],
+
+["What is Git used for?","Git का उपयोग किसलिए है?",["Version Control / वर्जन कंट्रोल","Video Editing / वीडियो एडिटिंग","Printing / प्रिंटिंग","Browsing / ब्राउजिंग"],0],
+
+["What is GitHub?","GitHub क्या है?",["Code Hosting Platform / कोड होस्टिंग प्लेटफॉर्म","Antivirus / एंटीवायरस","Hardware / हार्डवेयर","Search Engine / सर्च इंजन"],0],
+
+["What does HTTP 404 mean?","HTTP 404 का अर्थ क्या है?",["Not Found / नहीं मिला","Success / सफल","Server Error / सर्वर त्रुटि","Redirect / रीडायरेक्ट"],0],
+
+["What does HTTPS provide?","HTTPS क्या प्रदान करता है?",["Secure Communication / सुरक्षित संचार","Printing / प्रिंटिंग","Typing / टाइपिंग","Gaming / गेमिंग"],0],
+
+["What does DNS do?","DNS का काम क्या है?",["Domain Name Resolution / डोमेन नाम को IP में खोजना","Printing / प्रिंटिंग","Typing / टाइपिंग","Gaming / गेमिंग"],0],
+
+["Bluetooth is what type of technology?","Bluetooth किस प्रकार की तकनीक है?",["Wireless / वायरलेस","Wired / वायर्ड","Storage / स्टोरेज","Operating System / ऑपरेटिंग सिस्टम"],0],
+
+["What is Wi-Fi used for?","Wi-Fi का उपयोग किसलिए होता है?",["Wireless Networking / वायरलेस नेटवर्किंग","Printing Only / केवल प्रिंटिंग","Typing / टाइपिंग","Scanning / स्कैनिंग"],0],
+
+["What is a firewall?","Firewall क्या है?",["Network Security System / नेटवर्क सुरक्षा प्रणाली","Video Editor / वीडियो एडिटर","Printer / प्रिंटर","Storage / स्टोरेज"],0],
+
+["What is phishing?","Phishing क्या है?",["Online Fraud Technique / ऑनलाइन धोखाधड़ी तकनीक","Programming Language / प्रोग्रामिंग भाषा","Browser / ब्राउजर","Hardware / हार्डवेयर"],0],
+
+["A strong password should contain?","मजबूत पासवर्ड में क्या होना चाहिए?",["Letters, Numbers and Symbols / अक्षर, अंक और चिन्ह","Only Name / केवल नाम","Only Birthdate / केवल जन्मतिथि","Only 1234 / केवल 1234"],0],
+
+["Which key selects all?","सब कुछ Select करने की शॉर्टकट की?",["Ctrl+A","Ctrl+B","Ctrl+C","Ctrl+D"],0],
+
+["Which key prints a document?","डॉक्यूमेंट प्रिंट करने की शॉर्टकट की?",["Ctrl+S","Ctrl+P","Ctrl+X","Ctrl+N"],1],
+
+["Which key makes text bold?","टेक्स्ट Bold करने की शॉर्टकट की?",["Ctrl+I","Ctrl+U","Ctrl+B","Ctrl+E"],2],
+
+["Which key makes text italic?","टेक्स्ट Italic करने की शॉर्टकट की?",["Ctrl+I","Ctrl+B","Ctrl+U","Ctrl+P"],0],
+
+["Which key underlines text?","टेक्स्ट Underline करने की शॉर्टकट की?",["Ctrl+U","Ctrl+B","Ctrl+I","Ctrl+S"],0],
+
+["What is a spreadsheet cell?","स्प्रेडशीट सेल क्या है?",["Intersection of Row and Column / पंक्ति और कॉलम का मिलन","A File / फाइल","A Chart / चार्ट","A Sheet Name / शीट का नाम"],0],
+
+["What is an Excel formula started with?","Excel Formula किससे शुरू होता है?",["=","#","@","&"],0],
+
+["Which direction is a row?","Row किस दिशा में होती है?",["Horizontal / क्षैतिज","Vertical / लंबवत","Circular / गोल","Diagonal / तिरछी"],0],
+
+["Which direction is a column?","Column किस दिशा में होता है?",["Horizontal / क्षैतिज","Vertical / लंबवत","Circular / गोल","Diagonal / तिरछा"],1],
+
+["What is the extension of Word file?","Word फाइल का एक्सटेंशन क्या है?",[".xlsx",".pptx",".docx",".exe"],2],
+
+["What is the extension of Excel file?","Excel फाइल का एक्सटेंशन क्या है?",[".docx",".xlsx",".pptx",".txt"],1],
+
+["What is the extension of PowerPoint?","PowerPoint फाइल का एक्सटेंशन क्या है?",[".pptx",".docx",".xlsx",".pdf"],0],
+
+["What is a presentation?","Presentation क्या है?",["Slides / स्लाइड्स","Database / डेटाबेस","Operating System / ऑपरेटिंग सिस्टम","Network / नेटवर्क"],0],
+
+["What is a database?","Database क्या है?",["Organized Collection of Data / व्यवस्थित डेटा संग्रह","Monitor / मॉनिटर","Keyboard / कीबोर्ड","Printer / प्रिंटर"],0],
+
+["What is a computer virus?","कंप्यूटर वायरस क्या है?",["Malicious Program / हानिकारक प्रोग्राम","Hardware / हार्डवेयर","Input Device / इनपुट डिवाइस","Monitor / मॉनिटर"],0],
+
+["What is a modem?","Modem क्या है?",["Communication Device / संचार उपकरण","Printer / प्रिंटर","Keyboard / कीबोर्ड","Monitor / मॉनिटर"],0],
+
+["What is a router?","Router क्या करता है?",["Forwards Network Traffic / नेटवर्क ट्रैफिक भेजता है","Prints Documents / दस्तावेज प्रिंट करता है","Scans Images / चित्र स्कैन करता है","Plays Music / संगीत चलाता है"],0],
+
+["What is a search engine?","Search Engine क्या है?",["Finds Information Online / ऑनलाइन जानकारी खोजता है","Stores Electricity / बिजली जमा करता है","Prints Files / फाइल प्रिंट करता है","Edits Video / वीडियो एडिट करता है"],0],
+
+["What is the full form of ISP?","ISP का पूरा नाम?",["Internet Service Provider / इंटरनेट सेवा प्रदाता","Internal System Program / इंटरनल सिस्टम प्रोग्राम","Input Service Port / इनपुट सर्विस पोर्ट","Internet Security Process / इंटरनेट सिक्योरिटी प्रोसेस"],0],
+
+["What is the full form of HTTP?","HTTP का पूरा नाम?",["Hypertext Transfer Protocol / हाइपरटेक्स्ट ट्रांसफर प्रोटोकॉल","High Text Transfer Program / हाई टेक्स्ट ट्रांसफर प्रोग्राम","Home Tool Transfer Protocol / होम टूल ट्रांसफर प्रोटोकॉल","Hyperlink Text Program / हाइपरलिंक टेक्स्ट प्रोग्राम"],0],
+
+["What is the full form of BIOS?","BIOS का पूरा नाम?",["Basic Input Output System / बेसिक इनपुट आउटपुट सिस्टम","Binary Input Operating System / बाइनरी इनपुट ऑपरेटिंग सिस्टम","Basic Internet Operating System / बेसिक इंटरनेट ऑपरेटिंग सिस्टम","Basic Internal Output Setup / बेसिक इंटरनल आउटपुट सेटअप"],0],
+
+["What is the full form of DOS?","DOS का पूरा नाम?",["Disk Operating System / डिस्क ऑपरेटिंग सिस्टम","Data Online Service / डेटा ऑनलाइन सर्विस","Digital Output System / डिजिटल आउटपुट सिस्टम","Disk Open Software / डिस्क ओपन सॉफ्टवेयर"],0],
+
+["What is the full form of CD-ROM?","CD-ROM का पूरा नाम?",["Compact Disc Read Only Memory / कॉम्पैक्ट डिस्क रीड ओनली मेमोरी","Computer Data Read Open Memory / कंप्यूटर डेटा रीड ओपन मेमोरी","Compact Digital Random Memory / कॉम्पैक्ट डिजिटल रैंडम मेमोरी","Control Disc Read Only Mode / कंट्रोल डिस्क रीड ओनली मोड"],0],
+
+["What is DPI?","DPI का पूरा नाम?",["Dots Per Inch / डॉट्स पर इंच","Data Per Input / डेटा पर इनपुट","Digital Print Interface / डिजिटल प्रिंट इंटरफेस","Disk Program Input / डिस्क प्रोग्राम इनपुट"],0],
+
+["What is a bitmap?","Bitmap क्या है?",["Image Format / चित्र प्रारूप","Audio Format / ऑडियो प्रारूप","Video Cable / वीडियो केबल","Operating System / ऑपरेटिंग सिस्टम"],0],
+
+["What is a floppy disk?","Floppy Disk क्या है?",["Magnetic Storage Medium / चुंबकीय स्टोरेज माध्यम","Input Software / इनपुट सॉफ्टवेयर","Printer / प्रिंटर","Monitor / मॉनिटर"],0],
+
+["What is a microprocessor?","Microprocessor क्या है?",["CPU on a Chip / चिप पर CPU","Printer / प्रिंटर","Storage Disk / स्टोरेज डिस्क","Network Cable / नेटवर्क केबल"],0],
+
+["What is a supercomputer used for?","Supercomputer का उपयोग किसलिए होता है?",["Complex Scientific Calculations / जटिल वैज्ञानिक गणना","Simple Typing / साधारण टाइपिंग","Only Printing / केवल प्रिंटिंग","Only Browsing / केवल ब्राउजिंग"],0],
+
+["Which is an operating system?","Operating System कौन सा है?",["Windows / विंडोज","MS Word / एमएस वर्ड","Google / गूगल","HTML / एचटीएमएल"],0],
+
+["What is an algorithm?","Algorithm क्या है?",["Step-by-step Procedure / चरणबद्ध प्रक्रिया","Hardware / हार्डवेयर","Monitor / मॉनिटर","Printer / प्रिंटर"],0],
+
+["What is a flowchart?","Flowchart क्या है?",["Diagram of a Process / प्रक्रिया का चित्र","Audio File / ऑडियो फाइल","Keyboard / कीबोर्ड","Storage Device / स्टोरेज डिवाइस"],0],
+
+["What is the full form of IoT?","IoT का पूरा नाम?",["Internet of Things / इंटरनेट ऑफ थिंग्स","Input of Technology / इनपुट ऑफ टेक्नोलॉजी","Internet of Tools / इंटरनेट ऑफ टूल्स","Internal Online Technology / इंटरनल ऑनलाइन टेक्नोलॉजी"],0],
+
+["What is e-commerce?","E-commerce क्या है?",["Buying and Selling Online / ऑनलाइन खरीदना और बेचना","Offline Typing / ऑफलाइन टाइपिंग","Programming / प्रोग्रामिंग","Printing / प्रिंटिंग"],0],
+
+["What is digital signature?","Digital Signature क्या है?",["Electronic Authentication / इलेक्ट्रॉनिक प्रमाणीकरण","A Keyboard / कीबोर्ड","A Printer / प्रिंटर","A Monitor / मॉनिटर"],0],
+
+["What is a QR payment?","QR Payment क्या है?",["Payment by Scanning Code / कोड स्कैन करके भुगतान","Cash Only / केवल नकद","Cheque Only / केवल चेक","Offline Printing / ऑफलाइन प्रिंटिंग"],0]
+
+];
+
+// =====================================
+// QUESTION RANDOM SYSTEM
+// =====================================
+
+let questions = [];
+let answers = [];
+let current = 0;
+let time = 5400;
+let interval;
+
+const STORAGE_KEY = "olevel_used_question_indexes";
+
+function shuffle(arr){
+ let a = [...arr];
+
+ for(let i = a.length - 1; i > 0; i--){
+  let j = Math.floor(Math.random() * (i + 1));
+  [a[i], a[j]] = [a[j], a[i]];
+ }
+
+ return a;
+}
+
+function getUsedQuestions(){
+ try{
+  const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+  return Array.isArray(data) ? data : [];
+ }catch(e){
+  return [];
+ }
+}
+
+function saveUsedQuestions(data){
+ try{
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+ }catch(e){
+  alert("Browser storage में समस्या है।");
+ }
+}
+
+function startTest(){
+
+ let name = document.getElementById("student").value.trim();
+
+ if(!name){
+  alert("Enter your name");
+  return;
+ }
+
+ if(bank.length < 100){
+  alert("Question Bank में कम से कम 100 प्रश्न होने चाहिए। अभी प्रश्न हैं: " + bank.length);
+  return;
+ }
+
+ let used = getUsedQuestions();
+
+ used = [...new Set(used)].filter(i =>
+  Number.isInteger(i) && i >= 0 && i < bank.length
+ );
+
+ let available = [];
+
+ for(let i = 0; i < bank.length; i++){
+  if(!used.includes(i)){
+   available.push(i);
+  }
+ }
+
+ // यदि 100 से कम प्रश्न बचें तो नया चक्र
+ if(available.length < 100){
+  used = [];
+  available = bank.map((q, i) => i);
+ }
+
+ let selectedIndexes = shuffle(available).slice(0, 100);
+
+ // चुने गए प्रश्न सेव करें
+ used = used.concat(selectedIndexes);
+ saveUsedQuestions(used);
+
+ questions = selectedIndexes.map(i => bank[i]);
+
+ // प्रश्नों का क्रम भी बदलें
+ questions = shuffle(questions);
+
+ answers = Array(100).fill(null);
+ current = 0;
+ time = 5400;
+
+ document.getElementById("studentName").innerText = name;
+ document.getElementById("start").style.display = "none";
+ document.getElementById("exam").style.display = "block";
+
+ createNumbers();
+ showQuestion();
+ startTimer();
+}
+
+function startTimer(){
+
+ clearInterval(interval);
+
+ document.getElementById("timer").innerText = "90:00";
+
+ interval = setInterval(() => {
+
+  time--;
+
+  let m = Math.floor(time / 60);
+  let s = time % 60;
+
+  document.getElementById("timer").innerText =
+   String(m).padStart(2, "0") + ":" +
+   String(s).padStart(2, "0");
+
+  if(time <= 0){
+   submitTest(true);
+  }
+
+ }, 1000);
+}
+
+function createNumbers(){
+
+ let html = "";
+
+ for(let i = 0; i < 100; i++){
+  html += `<button id="num${i}" onclick="goTo(${i})">${i+1}</button>`;
+ }
+
+ document.getElementById("numbers").innerHTML = html;
+}
+
+function showQuestion(){
+
+ let q = questions[current];
+
+ document.getElementById("qNo").innerText = current + 1;
+ document.getElementById("question").innerText = q[0];
+ document.getElementById("hindiQuestion").innerText = q[1];
+
+ let html = "";
+
+ q[2].forEach((option, i) => {
+
+  html += `<label class="option">
+   <input type="radio" name="answer" value="${i}"
+   ${answers[current] === i ? "checked" : ""}
+   onchange="saveAnswer(${i})">
+   <span><b>${String.fromCharCode(65+i)}.</b> ${option}</span>
+  </label>`;
+
+ });
+
+ document.getElementById("options").innerHTML = html;
+
+ let btn = document.getElementById("next");
+
+ if(current === 99){
+  btn.innerText = "Submit Test";
+  btn.className = "submit";
+  btn.onclick = () => submitTest(false);
+ }else{
+  btn.innerText = "Next";
+  btn.className = "";
+  btn.onclick = next;
+ }
+
+ document.getElementById("prev").disabled = current === 0;
+
+ updateNumbers();
+}
+
+function saveAnswer(i){
+ answers[current] = i;
+ updateNumbers();
+}
+
+function next(){
+ if(current < 99){
+  current++;
+  showQuestion();
+ }
+}
+
+function previous(){
+ if(current > 0){
+  current--;
+  showQuestion();
+ }
+}
+
+function goTo(i){
+ current = i;
+ showQuestion();
+}
+
+function updateNumbers(){
+
+ for(let i = 0; i < 100; i++){
+
+  let b = document.getElementById("num" + i);
+
+  b.className = "";
+
+  if(answers[i] !== null){
+   b.classList.add("done");
+  }
+
+  if(i === current){
+   b.classList.add("current");
+  }
+
+ }
+}
+
+function submitTest(auto = false){
+
+ if(!auto && !confirm("क्या आप Test Submit करना चाहते हैं?")){
+  return;
+ }
+
+ clearInterval(interval);
+
+ let correct = 0;
+ let wrong = 0;
+ let empty = 0;
+
+ questions.forEach((q, i) => {
+
+  if(answers[i] === null){
+   empty++;
+  }
+  else if(answers[i] === q[3]){
+   correct++;
+  }
+  else{
+   wrong++;
+  }
+
+ });
+
+ document.getElementById("exam").style.display = "none";
+ document.getElementById("result").style.display = "block";
+
+ document.getElementById("marks").innerText = correct + " / 100";
+ document.getElementById("correct").innerText = "Correct Answers: " + correct;
+ document.getElementById("wrong").innerText = "Wrong Answers: " + wrong;
+ document.getElementById("empty").innerText = "Unattempted: " + empty;
+
+ document.getElementById("percentage").innerText =
+  "Percentage: " + correct + "%";
+}
+
+</script>
+</body>
+</html>
